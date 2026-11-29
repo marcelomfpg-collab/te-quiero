@@ -734,40 +734,51 @@
     background:radial-gradient(70% 55% at 50% 82%, rgba(255,170,110,.16), transparent 70%), rgba(6,3,6,.62);
   }
   .adios-title{
-    font-size:clamp(2.8rem, 12vw, 5.6rem); font-weight:700; line-height:1; letter-spacing:.05em; margin:0;
+    font-size:clamp(2.2rem, 9vw, 3.6rem); font-weight:700; line-height:1; letter-spacing:.05em; margin:0;
     animation:adiosIn 1.6s ease both;
   }
   @keyframes adiosIn{ from{ opacity:0; letter-spacing:.3em; } }
-  .adios-sub{ font-size:1.7rem; margin:14px 0 0; color:#eadfce; min-height:1.3em; }
-  .adios-dots{ display:flex; gap:12px; margin:16px 0 4px; }
-  .adios-dots i{ width:11px; height:11px; border-radius:50%; border:1.5px solid rgba(246,198,103,.7); transition:background .4s, box-shadow .4s; }
-  .adios-dots i.cur{ background:rgba(246,198,103,.45); box-shadow:0 0 12px rgba(246,198,103,.7); }
-  .adios-dots i.done{ background:var(--gold); }
   .adios-btn{
     margin-top:10px; padding:9px 22px; border-radius:999px; cursor:pointer;
     font:600 1rem "Work Sans", system-ui, sans-serif; color:#3a2440;
     border:0; background:linear-gradient(135deg,#ffd58a,#ff9a5a 55%,#ff6f8e);
     box-shadow:0 8px 22px -8px rgba(0,0,0,.7);
   }
-  /* final: el mensaje aparece palabra por palabra y despues el video */
-  .adios-msg, .adios-vid{ display:none; order:3; }
-  .adios.final .adios-msg{
+  /* primero el mensaje (palabra por palabra), luego el video; la tortuga se queda al lado del video */
+  .adios-msg{
     display:block; max-width:560px; margin:20px 0 0; font-size:clamp(1.6rem, 5.2vw, 2.3rem); line-height:1.25; color:#fff6ea;
     text-shadow:0 0 14px rgba(255,190,130,.35);
   }
   .adios-msg .w{ opacity:0; animation:wIn .9s ease forwards; display:inline-block; margin-right:.28em; }
   @keyframes wIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
-  .adios.final .adios-vid.show{
-    display:block; order:4; margin:22px 0 0;
-    width:auto; height:auto; max-width:min(86vw, 340px); max-height:54vh;
+  .adios-stage{ display:none; align-items:center; justify-content:center; gap:18px; margin-top:22px; }
+  .adios-stage.show{ display:flex; animation:vidIn 1.4s ease both; }
+  @keyframes vidIn{ from{ opacity:0; transform:scale(.94); } }
+  .adios-pal{ width:120px; height:168px; flex:none; }          /* hueco donde se sienta la tortuga */
+  .adios-vid{
+    display:block; width:auto; height:auto; max-width:min(86vw, 340px); max-height:54vh;
     border-radius:8px; background:#000; border:6px solid #2a1b16;
     box-shadow:0 20px 44px -10px rgba(0,0,0,.85), 0 0 40px rgba(255,170,110,.2);
-    animation:vidIn 1.4s ease both;
   }
-  @keyframes vidIn{ from{ opacity:0; transform:scale(.94); } }
-  .adios.final .adios-title{ font-size:clamp(1.8rem, 6vw, 2.6rem); opacity:.7; animation:none; }
-  .adios.final .adios-sub, .adios.final .adios-dots{ display:none; }
-  .adios.final .adios-btn{ order:5; margin:20px 0 40px; padding:7px 16px; font-size:.9rem; background:rgba(255,255,255,.12); color:#f3d9c4; box-shadow:none; }
+  @media (max-width:640px){
+    .adios-stage{ flex-direction:column; gap:6px; }
+    .adios-pal{ order:2; width:76px; height:106px; }
+  }
+  /* el video bloqueado (se abre el 29 de diciembre) */
+  .adios-lock{
+    width:min(100%, 440px); margin:34px 0 70px; padding:22px 20px; text-align:center; border-radius:10px;
+    background:rgba(20,10,16,.74); border:1px solid rgba(246,198,103,.35); box-shadow:0 18px 40px -16px rgba(0,0,0,.8);
+  }
+  .lk-ic{ font-size:2.2rem; line-height:1; }
+  .lk-t{ font-family:"Caveat", cursive; font-size:1.9rem; margin:8px 0 2px; color:#fff6ea; }
+  .lk-s{ color:#d6bfb4; font-size:.95rem; margin:0; }
+  .lk-c{ font:600 1.15rem "Work Sans", system-ui, sans-serif; color:var(--gold); margin:12px 0 0; font-variant-numeric:tabular-nums; }
+  .lk-n{ font-size:.85rem; color:#b99aa8; margin:10px 0 0; }
+  .adios-lock .adios-btn{ margin-top:14px; }
+  .lk-open{ display:none; }
+  .adios-lock.open .lk-closed{ display:none; }
+  .adios-lock.open .lk-open{ display:block; }
+  .lk-vid{ display:block; width:100%; max-height:60vh; margin-top:14px; border-radius:8px; background:#000; }
   .tg-fx{
     position:fixed; z-index:39; pointer-events:none; line-height:1;
     color:#f2d9a0; text-shadow:0 2px 6px rgba(0,0,0,.6);
@@ -936,18 +947,30 @@
 </section>
 </div>
 
-<!-- 4) adios: la tortuga se pone sentimental, se acerca a la pantalla y reproduce los dos audios -->
+<!-- 4) hasta luego: primero el mensaje, luego el video con la tortuga al lado; abajo, el video que se abre el 29 de diciembre -->
 <div class="view" id="v-adios">
 <section class="adios" id="adios" aria-label="Hasta luego">
   <h2 class="adios-title chalk">HASTA LUEGO</h2>
-  <p class="adios-sub chalk" id="adios-sub">la tortuga quiere decirte algo…</p>
-  <div class="adios-dots" aria-hidden="true"><i id="ad-dot-0"></i><i id="ad-dot-1"></i></div>
-  <button class="adios-btn" id="adios-btn" type="button">▶ escuchar</button>
   <p class="adios-msg chalk" id="adios-msg" aria-live="polite"></p>
-  <video class="adios-vid" id="adios-vid" playsinline controls preload="auto" src="media/fotos/hasta-luego.mp4"></video>
-  <audio id="ad-0" preload="auto" src="media/fotos/adios-1.m4a?v=2"></audio>
-  <audio id="ad-1" preload="auto" src="media/fotos/adios-2.m4a?v=2"></audio>
-  <audio id="ad-music" preload="auto" src="media/fotos/fondo-adios.mp3"></audio>
+  <div class="adios-stage" id="adios-stage">
+    <div class="adios-pal" id="adios-pal" aria-hidden="true"></div>
+    <video class="adios-vid" id="adios-vid" playsinline controls preload="auto" src="media/fotos/hasta-luego.mp4"></video>
+  </div>
+  <div class="adios-lock" id="adios-lock">
+    <div class="lk-closed">
+      <div class="lk-ic">🔒</div>
+      <p class="lk-t">Todavía no puedes entrar…</p>
+      <p class="lk-s">Esto se abre el 29 de diciembre, a las 4:00 p. m.</p>
+      <p class="lk-c" id="lk-count"></p>
+      <button class="adios-btn" id="lk-notify" type="button" hidden>🔔 Avísame cuando se abra</button>
+      <p class="lk-n" id="lk-note"></p>
+    </div>
+    <div class="lk-open">
+      <div class="lk-ic">♡</div>
+      <p class="lk-t">Marcelo quiere saludarte una vez más</p>
+      <div id="lk-video-box"></div>
+    </div>
+  </div>
 </section>
 </div>
 
@@ -1769,10 +1792,7 @@ if (CORREGIR) {
     requestAnimationFrame(frame);
     if (caught) return;
     const dt = Math.min(0.25, (now - last) / 1000); last = now; t += dt;
-    if (inAdios) {                                    /* seccion Adios: quieta frente a la pantalla; mientras habla suelta corazoncitos */
-      if (adTalking && !reduce) { fxT += dt; if (fxT > 0.8) { fxT = 0; heart(); } }
-      return;
-    }
+    if (inAdios && adAnchored) { adFollow(dt); return; }          /* seccion Hasta luego: sentada junto al video */
     const wd = wantDance();
     if (wd && !goDance && !dancing) { pick(); mode = "walk"; pet.classList.add("walk"); }     /* empieza la musica: va a bailar */
     if (!wd && (goDance || dancing)) {                                                         /* para la musica o cambia de seccion */
@@ -1804,128 +1824,69 @@ if (CORREGIR) {
   }
   requestAnimationFrame(frame);
 
-  /* ---------- seccion ADIOS: se pone sentimental, se acerca a la pantalla y reproduce los dos audios ---------- */
-  const ads = [document.getElementById("ad-0"), document.getElementById("ad-1")];
-  const adSub = document.getElementById("adios-sub"), adBtn = document.getElementById("adios-btn");
-  const adDots = [document.getElementById("ad-dot-0"), document.getElementById("ad-dot-1")];
-  const adSec = document.getElementById("adios"), adMsg = document.getElementById("adios-msg"), adVid = document.getElementById("adios-vid");
+  /* ---------- seccion HASTA LUEGO: primero el mensaje, luego el video con la tortuga sentada al lado ---------- */
+  const adSec = document.getElementById("adios"), adMsg = document.getElementById("adios-msg");
+  const adStage = document.getElementById("adios-stage"), adPal = document.getElementById("adios-pal"), adVid = document.getElementById("adios-vid");
   const AD_MSG = "quiero que sepas que no ha pasado ni un solo día desde ese 11/09 que no haya tenido un tiempito para amarte";
-  let inAdios = false, adTalking = false, adIdx = 0, adState = "idle", adTimer = 0, ax = 0, ay = 0, aW = 200, adSmall = false;
-  const heart = () => {
+  let inAdios = false, adAnchored = false, adSc = 1, adTimer = 0, adFx = 0;
+  const heartAt = (px, py, w) => {
     const s = document.createElement("span");
-    s.className = "tg-fx"; s.textContent = Math.random() < 0.7 ? "♡" : "·";
-    s.style.left = (ax + aW * (0.15 + Math.random() * 0.7)) + "px"; s.style.top = (ay + 6) + "px";
-    s.style.fontSize = (20 + Math.random() * 14) + "px";
-    s.style.setProperty("--dx", (Math.random() * 90 - 45) + "px");
+    s.className = "tg-fx"; s.textContent = Math.random() < 0.75 ? "♡" : "·";
+    s.style.left = (px + w * (0.15 + Math.random() * 0.7)) + "px"; s.style.top = (py + 6) + "px";
+    s.style.fontSize = (18 + Math.random() * 12) + "px";
+    s.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
     document.body.appendChild(s);
     s.addEventListener("animationend", () => s.remove());
   };
-  const adTalk = (on) => { adTalking = on; pet.classList.toggle("talk", on); };
-  const adUI = () => {
-    adDots.forEach((d, i) => { d.className = adState === "done" || i < adIdx ? "done" : (i === adIdx && adState !== "idle" ? "cur" : ""); });
-    adBtn.textContent = adState === "playing" ? "❚❚ pausa" : adState === "paused" ? "▶ seguir" : adState === "done" ? "↻ volver a escuchar" : "▶ escuchar";
-    adSub.textContent = adState === "idle" ? "la tortuga quiere decirte algo…" : "";
-  };
-  const adPlace = (animate) => {
-    aW = adSmall ? Math.min(vw() * 0.2, 100) : Math.min(vw() * 0.6, vh() * 0.4, 280); const Hc = aW * 1.4;
-    ax = adSmall ? 10 : (vw() - aW) / 2; ay = vh() - Hc - 10;
-    pet.style.transition = animate ? "transform 2.4s cubic-bezier(.22,.9,.28,1)" : "none";
-    pet.style.transform = "translate(" + ax + "px," + ay + "px) scale(" + (aW / W) + ")";
-  };
-  /* musica de fondo (Rauw Alejandro): suena bajita mientras la tortuga "habla" y se apaga justo cuando ella termina */
-  const mus = document.getElementById("ad-music"), MUS_VOL = 0.2;
-  let musT = 0;
-  const musFade = (to, ms, done) => {
-    if (!mus) return; clearInterval(musT);
-    const from = mus.volume, t0 = performance.now();
-    musT = setInterval(() => {
-      const k = Math.min(1, (performance.now() - t0) / ms);
-      mus.volume = Math.max(0, Math.min(1, from + (to - from) * k));
-      if (k >= 1) { clearInterval(musT); if (done) done(); }
-    }, 40);
-  };
-  const musStart = (fresh) => {
-    if (!mus) return;
-    clearInterval(musT);
-    if (fresh) { try { mus.currentTime = 0; } catch (e) {} mus.volume = 0; }
-    const p = mus.play(); if (p && p.catch) p.catch(() => {});
-    musFade(MUS_VOL, fresh ? 1800 : 300);
-  };
-  const musStop = (ms) => { if (!mus) return; if (!ms) { clearInterval(musT); mus.pause(); return; } musFade(0, ms, () => mus.pause()); };
-  function adPlay(i){
-    adIdx = i; const el = ads[i]; if (!el) return;
-    const resuming = adState === "paused";
-    if (!resuming) el.currentTime = 0;
-    if (resuming) musStart(false); else if (i === 0) musStart(true);
-    adState = "playing"; adUI(); adTalk(true);
-    pet.classList.remove("soft"); pet.classList.add("cry");
-    if (adSec.classList.contains("final")) adVid.pause();   /* al volver a escucharla, el mensaje y el video se quedan; solo se calla el video */
-    const p = el.play();
-    if (p && p.catch) p.catch(() => { adState = "paused"; adTalk(false); adUI(); });   /* si el navegador no la deja sonar sola: queda el boton */
+  /* la tortuga camina hasta su hueco junto al video y ahi se queda (lo sigue si se hace scroll) */
+  function adFollow(dt){
+    const r = adPal.getBoundingClientRect();
+    if (r.width < 2) return;
+    const s = Math.max(0.3, Math.min(r.width / W, r.height / H));
+    adSc += (s - adSc) * Math.min(1, dt * 5);
+    const tx0 = r.left + (r.width - W * adSc) / 2, ty0 = r.bottom - H * adSc;
+    const dx = tx0 - x, dy = ty0 - y, d = Math.hypot(dx, dy);
+    let bob = 0;
+    if (d > 30) {
+      pet.classList.add("walk");
+      const step = Math.min(380 * dt, d); x += dx / d * step; y += dy / d * step;
+      if (Math.abs(dx) > 6) dir = dx > 0 ? 1 : -1;
+      bob = reduce ? 0 : -Math.abs(Math.sin(t * 14)) * 4;
+      svg.style.transform = "rotate(" + dir * 7 + "deg)";
+    } else {
+      pet.classList.remove("walk"); x = tx0; y = ty0; svg.style.transform = "rotate(0deg)";
+      if (!reduce && !adVid.paused) { adFx += dt; if (adFx > 1.5) { adFx = 0; heartAt(x, y, W * adSc); } }
+    }
+    pet.style.transform = "translate(" + x.toFixed(1) + "px," + (y + bob).toFixed(1) + "px) scale(" + adSc.toFixed(3) + ")";
   }
-  ads.forEach((el, i) => el && el.addEventListener("ended", () => {
-    if (!inAdios) return;
-    adTalk(false);
-    if (i < ads.length - 1) { adIdx = i + 1; adState = "playing"; adUI(); adTimer = setTimeout(() => adPlay(i + 1), 1000); }
-    else { adState = "done"; adIdx = ads.length; adUI(); pet.classList.add("hold"); musStop(700); adTimer = setTimeout(adFinal, 450); }   /* ella termina: la musica se corta y sale el mensaje enseguida */
-  }));
-  /* terminaron los audios: la tortuga se hace a un lado, aparece el mensaje palabra por palabra y luego el video */
-  function adFinal(){
-    if (!inAdios || adState !== "done") return;
-    if (adSec.classList.contains("final")) { pet.classList.remove("cry"); pet.classList.add("soft"); return; }     /* ya estaba el mensaje: solo vuelve su sonrisa */
-    adSmall = true; adPlace(true); pet.classList.remove("cry"); pet.classList.add("soft");     /* se le pasa el llanto: queda llorando de felicidad */
-    adSec.classList.add("final");
-    window.scrollTo(0, 0);
-    const words = AD_MSG.split(" ");
-    adMsg.textContent = "";
-    words.forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; s.style.animationDelay = (0.1 + i * 0.1) + "s"; adMsg.appendChild(s); });
-    adTimer = setTimeout(() => {
-      if (!inAdios || adState !== "done") return;
-      adVid.classList.add("show");
-      const p = adVid.play(); if (p && p.catch) p.catch(() => {});          /* si no la deja sonar sola: tiene controles */
-    }, 1700);
-  }
-  function adReset(){
-    clearTimeout(adTimer);
-    musStop(0);
-    pet.classList.remove("soft"); adSec.classList.remove("final"); adVid.classList.remove("show"); adVid.pause(); adMsg.textContent = "";
-    if (adSmall) { adSmall = false; if (inAdios) adPlace(true); }
-  }
-  function adToggle(){
-    if (!inAdios) return;
-    clearTimeout(adTimer);
-    if (adState === "playing") { ads.forEach(a => a && a.pause()); musStop(0); adState = "paused"; adTalk(false); adUI(); }
-    else if (adState === "paused") adPlay(adIdx);
-    else if (adSec.classList.contains("final")) { adVid.classList.add("show"); adPlay(0); }               /* ya vio el mensaje y el video: se vuelve a escuchar a la tortuga y todo lo demas se queda */
-    else { adReset(); pet.classList.remove("hold"); adPlay(0); }          /* idle: desde el principio */
-  }
-  adBtn.addEventListener("click", adToggle);
   window.tgAdios = {
     enter(){
       if (inAdios) return;
       if (caught) { back.classList.remove("on"); back.setAttribute("aria-hidden", "true"); caught = false; pet.classList.remove("caught"); }
-      adReset(); adSmall = false;
-      inAdios = true; dancing = false; goDance = false; adState = "idle"; adIdx = 0; adUI();
-      pet.classList.remove("dance", "walk", "hold", "soft"); pet.classList.add("sad", "walk", "cry");      /* camina hacia la pantalla, ya con carita triste */
-      svg.style.transform = "rotate(0deg)";
-      pet.style.transform = "translate(" + x + "px," + y + "px) scale(1)";
-      void pet.offsetWidth;
-      adPlace(true);
       clearTimeout(adTimer);
-      adTimer = setTimeout(() => { pet.classList.remove("walk"); pet.classList.add("hold"); adPlay(0); }, 2700);
+      inAdios = true; adAnchored = false; adSc = 1; dancing = false; goDance = false;
+      pet.classList.remove("dance", "hold", "soft", "cry", "talk"); pet.classList.add("sad");          /* carita del emoji: ojitos llorosos y sonrisa chiquita */
+      adMsg.textContent = "";
+      AD_MSG.split(" ").forEach((w, i) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w; s.style.animationDelay = (0.2 + i * 0.1) + "s"; adMsg.appendChild(s); });
+      adTimer = setTimeout(() => {                                  /* termino el mensaje: entra el video y la tortuga va a sentarse al lado */
+        if (!inAdios) return;
+        adStage.classList.add("show"); adAnchored = true;
+        const p = adVid.play(); if (p && p.catch) p.catch(() => {});      /* si el navegador no la deja sonar sola: tiene controles */
+      }, 2800);
     },
     leave(){
       if (!inAdios) return;
-      inAdios = false; adSmall = false; adReset(); adTalk(false);
-      ads.forEach(a => { if (a) { a.pause(); a.currentTime = 0; } });
-      pet.classList.remove("sad", "talk", "hold", "walk", "soft", "cry");
-      pet.style.transition = ""; mode = "rest"; wait = 0.3; last = performance.now(); pick(); place(0);
+      inAdios = false; adAnchored = false; clearTimeout(adTimer);
+      adVid.pause(); try { adVid.currentTime = 0; } catch (e) {}
+      adStage.classList.remove("show"); adMsg.textContent = "";
+      pet.classList.remove("sad", "walk", "hold", "soft", "cry", "talk");
+      pet.style.transition = ""; svg.style.transform = "rotate(0deg)"; mode = "rest"; wait = 0.3; last = performance.now(); pick(); place(0);
     }
   };
 
   /* atrapada: se acerca a la pantalla y suelta la nota */
   pet.addEventListener("click", () => {
-    if (inAdios) { adToggle(); return; }       /* en Adios, tocar a la tortuga pausa / sigue los audios */
+    if (inAdios) { for (let i = 0; i < 5; i++) setTimeout(() => heartAt(x, y, W * adSc), i * 130); return; }       /* en Hasta luego: le sale una lluvia de corazoncitos */
     if (caught) { release(); return; }          /* ya atrapada: tocarla la suelta */
     caught = true; dancing = false; goDance = false;
     pet.classList.remove("walk", "dance"); pet.classList.add("caught");
@@ -1952,9 +1913,87 @@ if (CORREGIR) {
   window.addEventListener("resize", () => {
     if (caught) return;
     size(); x = Math.min(x, Math.max(0, vw() - W)); y = Math.min(y, Math.max(0, vh() - H));
-    if (inAdios) { adPlace(false); return; }
     if (dancing) { dancing = false; pet.classList.remove("dance"); mode = "walk"; pet.classList.add("walk"); }
     pick();
+  });
+})();
+
+/* ---------- el video bloqueado de "Hasta luego": se abre el 29 de diciembre de 2026 a las 4:00 p. m. (hora de Peru) ---------- */
+(function adiosBloqueo(){
+  const OPEN_AT = new Date("2026-12-29T16:00:00-05:00").getTime();
+  /* ✏️ ruta del video que se abre ese dia (cuando lo tengas: ponlo en media/fotos/ y escribe aqui su ruta) */
+  const FINAL_VIDEO = "";
+  /* ✏️ para los avisos al celular: el "App ID" de OneSignal (OneSignal → Settings → Keys & IDs). Vacio = el boton de aviso no se muestra */
+  const ONESIGNAL_APP_ID = "";
+
+  const lk = document.getElementById("adios-lock"), cnt = document.getElementById("lk-count");
+  const btn = document.getElementById("lk-notify"), note = document.getElementById("lk-note"), box = document.getElementById("lk-video-box");
+  if (!lk) return;
+  const force = /[?&]abrir=1/.test(location.search);          /* para probar la pantalla ya abierta */
+
+  /* la hora la da el servidor (cabecera Date), asi cambiar la hora del celular no abre el video antes */
+  let off = 0;
+  try {
+    fetch(location.pathname, { method: "HEAD", cache: "no-store" }).then(r => {
+      const d = r.headers.get("Date"), v = d ? Date.parse(d) : NaN;
+      if (!isNaN(v)) off = v - Date.now();
+    }).catch(() => {});
+  } catch (e) {}
+  const now = () => Date.now() + off;
+
+  let opened = false;
+  function tick(){
+    if (!opened && (force || now() >= OPEN_AT)) {
+      opened = true; lk.classList.add("open");
+      if (FINAL_VIDEO && !box.firstChild) {
+        const v = document.createElement("video");
+        v.className = "lk-vid"; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = FINAL_VIDEO;
+        box.appendChild(v);
+      }
+    }
+    if (opened) return;
+    let s = Math.max(0, Math.floor((OPEN_AT - now()) / 1000));
+    const d = Math.floor(s / 86400); s -= d * 86400;
+    const h = Math.floor(s / 3600); s -= h * 3600;
+    const m = Math.floor(s / 60); s -= m * 60;
+    const p = (n) => String(n).padStart(2, "0");
+    cnt.textContent = "faltan " + d + (d === 1 ? " día " : " días ") + p(h) + ":" + p(m) + ":" + p(s);
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* avisos: cuando ella toca el boton, el navegador le pregunta si quiere recibir notificaciones; el aviso lo programas en OneSignal para el 29 a las 4:00 p. m. */
+  if (!ONESIGNAL_APP_ID) return;
+  btn.hidden = false;
+  const ua = navigator.userAgent || "";
+  const iOS = /iPhone|iPad|iPod/i.test(ua);
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (iOS && !standalone) note.textContent = "En iPhone: toca Compartir → «Añadir a pantalla de inicio» y abre esto desde ahí para poder recibir el aviso.";
+  let loaded = false;
+  function loadOS(){
+    if (loaded) return; loaded = true;
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      await OneSignal.init({
+        appId: ONESIGNAL_APP_ID,
+        serviceWorkerPath: "te-quiero/OneSignalSDKWorker.js",
+        serviceWorkerParam: { scope: "/te-quiero/" },
+        notifyButton: { enable: false }
+      });
+    });
+    const sc = document.createElement("script");
+    sc.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; sc.defer = true;
+    document.head.appendChild(sc);
+  }
+  if ("Notification" in window && Notification.permission === "granted") { loadOS(); btn.textContent = "🔔 Aviso activado"; }
+  btn.addEventListener("click", () => {
+    loadOS();
+    window.OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        await OneSignal.Notifications.requestPermission();
+        if (OneSignal.Notifications.permission) { btn.textContent = "🔔 Aviso activado"; note.textContent = "Listo ♡ te va a llegar el 29 de diciembre."; }
+        else note.textContent = "No se activó. Si cambias de idea, permite las notificaciones de esta página en tu navegador.";
+      } catch (e) { note.textContent = "No se pudo activar el aviso en este navegador."; }
+    });
   });
 })();
 
