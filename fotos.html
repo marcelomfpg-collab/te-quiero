@@ -778,6 +778,20 @@
   .lk-c{ font:600 1.15rem "Work Sans", system-ui, sans-serif; color:var(--gold); margin:12px 0 0; font-variant-numeric:tabular-nums; }
   .lk-n{ font-size:.85rem; color:#b99aa8; margin:10px 0 0; }
   .adios-lock .adios-btn{ margin-top:14px; }
+  .lk-cal{ display:inline-block; text-decoration:none; }
+  .guia{ position:fixed; inset:0; z-index:300; background:rgba(8,4,7,.88); display:flex; justify-content:center; align-items:flex-start; padding:56px 16px 150px; overflow:auto; }
+  .guia[hidden], .guia [hidden]{ display:none; }
+  .guia-box{ position:relative; width:min(100%, 420px); background:#fff6ea; color:#2a1b16; border-radius:18px; padding:20px 18px; font:500 1.05rem/1.35 "Work Sans", system-ui, sans-serif; text-align:left; }
+  .guia-t{ font:700 2rem "Caveat", cursive; margin:0 0 6px; text-align:center; }
+  .guia-box ol{ list-style:none; margin:0; padding:0; }
+  .guia-box li{ display:flex; gap:14px; align-items:center; padding:13px 0; border-top:1px solid rgba(42,27,22,.14); }
+  .guia-ic{ flex:0 0 54px; height:54px; border-radius:14px; background:#2a1b16; color:#fff6ea; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+  .guia-ic svg{ width:32px; height:32px; fill:none; stroke:#7ec3ff; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .guia-x{ position:absolute; top:4px; right:8px; border:0; background:transparent; color:#2a1b16; font-size:1.8rem; cursor:pointer; }
+  #guia-otro{ text-align:center; }
+  .guia-flecha{ position:fixed; bottom:10px; left:50%; margin-left:-32px; width:64px; text-align:center; font-size:4rem; line-height:1; color:#ffd58a; animation:guiaSalto .8s ease-in-out infinite alternate; }
+  .guia-flecha.der{ left:auto; right:8px; margin:0; }
+  @keyframes guiaSalto{ from{ transform:translateY(-22px); } to{ transform:translateY(0); } }
   .lk-open{ display:none; }
   .adios-lock.open .lk-closed{ display:none; }
   .adios-lock.open .lk-open{ display:block; }
@@ -965,6 +979,7 @@
       <p class="lk-t">Todavía no puedes entrar…</p>
       <p class="lk-s">Esto se abre el 29 de diciembre, a las 4:00 p. m.</p>
       <p class="lk-c" id="lk-count"></p>
+      <a class="adios-btn lk-cal" href="aviso-29.ics">📅 Recordármelo en mi calendario</a>
       <button class="adios-btn" id="lk-notify" type="button" hidden>🔔 Avísame cuando se abra</button>
       <p class="lk-n" id="lk-note"></p>
     </div>
@@ -982,6 +997,25 @@
   hecho con <span class="heart">♡</span> para ti
   <p><a href="index.html">← volver a las canciones</a></p>
 </footer>
+
+<!-- guia para activar el aviso en iPhone -->
+<div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-label="Cómo activar el aviso">
+  <div class="guia-box">
+    <button class="guia-x" id="guia-x" type="button" aria-label="Cerrar">×</button>
+    <p class="guia-t">Son 3 pasitos ♡</p>
+    <ol id="guia-safari">
+      <li><span class="guia-ic" id="guia-ic1"></span><span id="guia-p1"></span></li>
+      <li><span class="guia-ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span>Baja en el menú, toca <b>Agregar a Inicio</b> y luego <b>Agregar</b>.</span></li>
+      <li><span class="guia-ic">🐢</span><span>Abre el ícono nuevo <b>Para ti</b>, toca <b>🔔 Avísame</b> y <b>Permitir</b>.</span></li>
+    </ol>
+    <div id="guia-otro" hidden>
+      <p>Primero abre esta página en <b>Safari</b>, el ícono de la brújula azul.</p>
+      <button class="adios-btn" id="guia-copiar" type="button">Copiar el link</button>
+    </div>
+  </div>
+  <div class="guia-flecha" id="guia-flecha" aria-hidden="true">⬇</div>
+  <span id="guia-share" hidden><svg viewBox="0 0 24 24"><path d="M8 9H6v11h12V9h-2M12 15V3M8 7l4-4 4 4"/></svg></span>
+</div>
 
 <!-- foto ampliada + comentario -->
 <div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -1878,7 +1912,7 @@ if (CORREGIR) {
       adTimer = setTimeout(() => {                                  /* termino el mensaje: entra el video y la tortuga va a sentarse al lado */
         if (!inAdios) return;
         adStage.classList.add("show"); adAnchored = true;
-        const p = adVid.play(); if (p && p.catch) p.catch(() => {});      /* si el navegador no la deja sonar sola: tiene controles */
+        if (!window.adiosVisto) { const p = adVid.play(); if (p && p.catch) p.catch(() => {}); }      /* si ya lo vio no vuelve a sonar solo; si el navegador no la deja: tiene controles */
       }, 2800);
     },
     leave(){
@@ -1939,15 +1973,53 @@ if (CORREGIR) {
   if (!lk) return;
   const force = /[?&]abrir=1/.test(location.search);          /* para probar la pantalla ya abierta */
 
-  /* primero suena el video; el candado aparece cuando el video termina */
+  const ua = navigator.userAgent || "";
+  const iOS = /iPhone|iPad|iPod/i.test(ua);
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+
+  /* primero suena el video; el candado aparece cuando el video termina, y desde ahi queda guardado en su celular */
+  const VISTO = "cami-adios-visto";
+  let visto = false;
+  try { visto = localStorage.getItem(VISTO) === "1"; } catch (e) {}
+  const marcarVisto = () => { visto = true; window.adiosVisto = true; try { localStorage.setItem(VISTO, "1"); } catch (e) {} };
+  if (/[?&]visto=1/.test(location.search)) marcarVisto();      /* asi llega desde el recordatorio del calendario */
+  window.adiosVisto = visto;
+  /* desde el icono de inicio del iPhone no se comparte la memoria de Safari: ahi el candado sale de frente */
+  const libre = () => force || visto || (iOS && standalone);
+
   const vid = document.getElementById("adios-vid");
   const showLock = () => { lk.classList.add("show"); };
   if (vid) {
-    vid.addEventListener("ended", showLock);
+    vid.addEventListener("ended", () => { marcarVisto(); showLock(); });
+    vid.addEventListener("timeupdate", () => { if (!visto && vid.duration && vid.currentTime > vid.duration - 1.5) { marcarVisto(); showLock(); } });
     vid.addEventListener("error", showLock);
   }
-  document.addEventListener("adios-leave", () => { if (!force) lk.classList.remove("show"); });
-  if (force) showLock();
+  document.addEventListener("adios-leave", () => { if (!libre()) lk.classList.remove("show"); });
+  if (libre()) showLock();
+
+  /* guia con dibujos para iPhone: no se puede agregar a inicio con un boton, asi que se le senala donde tocar */
+  const guia = document.getElementById("guia");
+  function abrirGuia(){
+    const otro = /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua);
+    const ver = ua.match(/Version\/(\d+)/), nuevo = !!ver && +ver[1] >= 26;
+    document.getElementById("guia-safari").hidden = otro;
+    document.getElementById("guia-otro").hidden = !otro;
+    const share = document.getElementById("guia-share").innerHTML;
+    document.getElementById("guia-ic1").innerHTML = nuevo ? "<b>•••</b>" : share;
+    document.getElementById("guia-p1").innerHTML = nuevo
+      ? "Toca <b>•••</b> abajo a la derecha y luego <b>Compartir</b>."
+      : "Toca <b>Compartir</b>, el cuadrito con flecha de abajo al centro.";
+    const f = document.getElementById("guia-flecha");
+    f.hidden = otro; f.classList.toggle("der", nuevo);
+    guia.hidden = false;
+  }
+  document.getElementById("guia-x").addEventListener("click", () => { guia.hidden = true; });
+  document.getElementById("guia-copiar").addEventListener("click", (e) => {
+    const b = e.currentTarget, link = location.origin + location.pathname + "?visto=1#adios";
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(() => { b.textContent = "Copiado ♡ pégalo en Safari"; }).catch(() => { b.textContent = link; });
+    else b.textContent = link;
+  });
+  if (/[?&]guia=1/.test(location.search)) { showLock(); abrirGuia(); }      /* para ver la guia al probar */
 
   /* la hora la da el servidor (cabecera Date), asi cambiar la hora del celular no abre el video antes */
   let off = 0;
@@ -1982,10 +2054,7 @@ if (CORREGIR) {
   /* avisos: cuando ella toca el boton, el navegador le pregunta si quiere recibir notificaciones; el aviso lo programas en OneSignal para el 29 a las 4:00 p. m. */
   if (!ONESIGNAL_APP_ID) return;
   btn.hidden = false;
-  const ua = navigator.userAgent || "";
-  const iOS = /iPhone|iPad|iPod/i.test(ua);
-  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (iOS && !standalone) note.textContent = "En iPhone: abre esta página en Safari, toca Compartir → «Agregar a pantalla de inicio» y ábrela desde ese ícono para poder recibir el aviso.";
+  if (iOS && !standalone) { btn.addEventListener("click", abrirGuia); return; }      /* en Safari no hay avisos todavia: primero la guia */
   let loaded = false;
   function loadOS(){
     if (loaded) return; loaded = true;
