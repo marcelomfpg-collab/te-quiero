@@ -553,35 +553,36 @@
   .extra-card.has-video .extra-media video{ width:100%; height:100%; object-fit:cover; }
   .extra-card.has-video p{ font-family:"Caveat", cursive; font-size:1.15rem; color:#f3d9c4; }
 
-  /* ---------- BOTON DE DICIEMBRE (solo despues de limpiar diciembre.html) ---------- */
+  /* ---------- LA TORTUGA QUE LLAMA (solo despues de limpiar diciembre.html): al tocarla lleva a los recuerdos ---------- */
   #dic-cta{
-    position:fixed;
-    left:50%;
-    bottom:max(22px, calc(env(safe-area-inset-bottom) + 14px));
-    z-index:40;
-    display:inline-block;
-    padding:13px 28px;
-    border-radius:999px;
-    background:linear-gradient(135deg, #ffd58a, #ff9a5a 55%, #ff6f8e);
-    color:#3a2440;
-    font-family:"Caveat", cursive;
-    font-size:1.6rem;
-    font-weight:700;
-    line-height:1.1;
-    white-space:nowrap;
-    text-decoration:none;
-    box-shadow:0 10px 30px -6px rgba(255,140,90,.7), inset 0 0 0 1px rgba(255,255,255,.28);
-    opacity:0;
-    transform:translateX(-50%) translateY(34px);
-    animation:ctaIn .9s cubic-bezier(.2,.8,.2,1) 1.2s forwards, ctaGlow 2.6s ease-in-out 2.2s infinite;
+    position:fixed; right:14px; z-index:40;          /* en la esquina, para no tapar la carta */
+    bottom:max(12px, calc(env(safe-area-inset-bottom) + 6px));
+    display:block; width:80px; height:112px; text-decoration:none; -webkit-tap-highlight-color:transparent;
+    filter:drop-shadow(0 10px 10px rgba(0,0,0,.5));
+    animation:llegaTortuga 2.2s cubic-bezier(.3,.7,.4,1) 1s both;
   }
-  @keyframes ctaIn{ to{ opacity:1; transform:translateX(-50%) translateY(0); } }
-  @keyframes ctaGlow{
-    0%,100%{ box-shadow:0 10px 30px -6px rgba(255,140,90,.7), inset 0 0 0 1px rgba(255,255,255,.28); }
-    50%{ box-shadow:0 10px 44px 2px rgba(255,170,100,.95), inset 0 0 0 1px rgba(255,255,255,.4); }
+  #dic-cta svg{ width:100%; height:100%; display:block; overflow:visible; transform-origin:50% 100%; animation:llamaCuerpo 2.8s ease-in-out 3.2s infinite; }
+  #dic-cta .brazo-llama{ transform-origin:74px 70px; transform:rotate(-125deg); animation:llamaBrazo 2.8s ease-in-out 3.2s infinite; }
+  #dic-cta .ojo{ transform-box:fill-box; transform-origin:50% 50%; animation:llamaParpadeo 4.6s infinite; }
+  #dic-cta .pie{ transform-box:fill-box; transform-origin:50% 0; animation:llamaPaso .22s ease-in-out 1s 10 alternate; }
+  #dic-cta .pie + .pie{ animation-direction:alternate-reverse; }
+  #dic-cta .globo{
+    position:absolute; right:62px; top:-12px; padding:2px 13px 5px; border-radius:16px 16px 3px 16px;
+    background:#fff6ea; color:#3a2440; font:700 1.35rem/1.2 "Caveat", cursive; white-space:nowrap;
+    transform-origin:100% 100%; animation:llamaGlobo 2.8s ease-in-out 3.2s infinite both;
   }
+  #dic-cta.vamos{ animation:vamosTortuga .75s ease-in forwards; }
+  #dic-cta.vamos .pie{ animation:llamaPaso .12s ease-in-out infinite alternate; }
+  @keyframes llegaTortuga{ from{ transform:translateX(130px); } to{ transform:none; } }
+  @keyframes llamaBrazo{ 0%,8%{ transform:rotate(-125deg); } 18%{ transform:rotate(-168deg); } 28%{ transform:rotate(-100deg); } 38%{ transform:rotate(-168deg); } 48%{ transform:rotate(-100deg); } 62%,100%{ transform:rotate(-125deg); } }
+  @keyframes llamaCuerpo{ 0%,55%,100%{ transform:none; } 18%,38%{ transform:rotate(-4deg); } 28%,48%{ transform:rotate(7deg) translateX(3px); } 68%{ transform:translateY(-11px) scale(.98,1.03); } 78%{ transform:translateY(0) scale(1.04,.96); } 86%{ transform:none; } }
+  @keyframes llamaGlobo{ 0%,10%{ opacity:0; transform:scale(.5); } 20%,62%{ opacity:1; transform:scale(1); } 74%,100%{ opacity:0; transform:scale(.9); } }
+  @keyframes llamaParpadeo{ 0%,93%,100%{ transform:scaleY(1); } 96%{ transform:scaleY(.08); } }
+  @keyframes llamaPaso{ from{ transform:rotate(18deg); } to{ transform:rotate(-18deg); } }
+  @keyframes vamosTortuga{ 0%{ transform:none; } 25%{ transform:translateY(-16px); } 100%{ transform:translateX(130px); } }
   @media (prefers-reduced-motion: reduce){
-    #dic-cta{ animation:none; opacity:1; transform:translateX(-50%); }
+    #dic-cta, #dic-cta svg, #dic-cta .brazo-llama, #dic-cta .pie{ animation:none; }
+    #dic-cta .globo{ animation:none; }
   }
 
   /* ---------- FOOTER ---------- */
@@ -845,13 +846,34 @@ if (new URLSearchParams(location.search).get("reset") === "1") {
   } catch (e) {}
 }
 
-/* si ya limpio diciembre.html, aparece la opcion que lleva a la pagina de fotos */
+/* si ya limpio diciembre.html, entra la tortuga y la llama: al tocarla va a la pagina de recuerdos */
 try {
   if (localStorage.getItem("gracias-dic-limpio") === "1") {
     const cta = document.createElement("a");
     cta.id = "dic-cta";
     cta.href = "fotos.html";
-    cta.textContent = "dale click Cami ...";
+    cta.setAttribute("aria-label", "La tortuga te llama: ven a ver los recuerdos");
+    const pie = (x) => '<g class="pie"><rect x="' + x + '" y="104" width="15" height="22" rx="7.5" fill="#a5d03a"/><ellipse cx="' + (x + 7) + '" cy="128" rx="11.5" ry="6.5" fill="#fff" stroke="#d9dfc8" stroke-width="1.5"/><path d="M' + (x - 3) + ' 128 H' + (x + 17) + '" stroke="#ff8fa3" stroke-width="2.5" stroke-linecap="round"/></g>';
+    const ojo = (x) => '<g class="ojo"><circle cx="' + x + '" cy="37" r="8" fill="#fff"/><circle cx="' + (x + 1.5) + '" cy="38" r="4.4" fill="#1d2a12"/><circle cx="' + (x + 3) + '" cy="36" r="1.5" fill="#fff"/></g>';
+    cta.innerHTML = '<span class="globo" aria-hidden="true">¡ven!</span><svg viewBox="0 0 100 140" aria-hidden="true">' +
+      '<ellipse cx="50" cy="82" rx="38" ry="42" fill="#7fb02e" stroke="#5f8f1f" stroke-width="2.5"/>' +
+      '<g fill="#9fcf3c" opacity=".9"><polygon points="50,52 59,57 59,67 50,72 41,67 41,57"/><polygon points="22,76 30,80 30,90 22,95 14,90 14,80"/><polygon points="78,76 86,80 86,90 78,95 70,90 70,80"/></g>' +
+      pie(33) + pie(52) +
+      '<ellipse cx="50" cy="88" rx="25" ry="28" fill="#b9e04a"/><ellipse cx="50" cy="91" rx="16" ry="20" fill="#eef6b0"/>' +
+      '<g><rect x="20" y="66" width="12" height="30" rx="6" fill="#b9e04a"/><circle cx="26" cy="97" r="6.5" fill="#c3e756"/></g>' +
+      '<g class="brazo-llama"><rect x="68" y="66" width="12" height="30" rx="6" fill="#b9e04a" stroke="#7fb02e" stroke-width="1.5"/><circle cx="74" cy="97" r="7" fill="#c3e756" stroke="#7fb02e" stroke-width="1.5"/></g>' +
+      '<path d="M32 66 Q50 76 68 66 L66 74 Q50 84 34 74 Z" fill="#ff9d3c"/>' +
+      '<circle cx="50" cy="40" r="26" fill="#c3e756"/>' + ojo(40) + ojo(60) +
+      '<ellipse cx="31" cy="49" rx="5.5" ry="3.6" fill="#ff8fa3" opacity=".55"/><ellipse cx="69" cy="49" rx="5.5" ry="3.6" fill="#ff8fa3" opacity=".55"/>' +
+      '<path d="M42 51 Q50 59 58 51" fill="none" stroke="#4a6b12" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    /* al tocarla: da un saltito, se va caminando y ella la sigue a los recuerdos */
+    cta.addEventListener("click", (e) => {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      e.preventDefault();
+      cta.classList.add("vamos");
+      setTimeout(() => { location.href = "fotos.html"; }, 700);
+    });
+    window.addEventListener("pageshow", () => cta.classList.remove("vamos"));
     document.body.appendChild(cta);
   }
 } catch (e) {}
