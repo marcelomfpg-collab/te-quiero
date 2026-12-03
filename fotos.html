@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1a1017">
+<link rel="manifest" href="fotos.webmanifest">
 <title>Nuestros momentos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1984,7 +1985,7 @@ if (CORREGIR) {
   const ua = navigator.userAgent || "";
   const iOS = /iPhone|iPad|iPod/i.test(ua);
   const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (iOS && !standalone) note.textContent = "En iPhone: toca Compartir → «Añadir a pantalla de inicio» y abre esto desde ahí para poder recibir el aviso.";
+  if (iOS && !standalone) note.textContent = "En iPhone: abre esta página en Safari, toca Compartir → «Agregar a pantalla de inicio» y ábrela desde ese ícono para poder recibir el aviso.";
   let loaded = false;
   function loadOS(){
     if (loaded) return; loaded = true;
@@ -2053,6 +2054,5 @@ const fromHash = () => showView(location.hash.replace("#", ""));
 window.addEventListener("hashchange", fromHash);
 fromHash();
 </script>
-<script src="chrome.js"></script>
 </body>
 </html>

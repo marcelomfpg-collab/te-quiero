@@ -1,0 +1,10 @@
+{
+  "name": "Para ti, Cami",
+  "short_name": "Para ti",
+  "id": "/te-quiero/fotos.html",
+  "start_url": "./fotos.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a1017",
+  "theme_color": "#1a1017"
+}
