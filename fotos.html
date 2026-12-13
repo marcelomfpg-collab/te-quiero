@@ -313,6 +313,11 @@
     color:#b07a2a;
   }
   .soft{ color:var(--ink-soft); opacity:.75; }
+  /* en la pared: el numero va como etiqueta sobre el borde de la foto y el nombre centrado debajo,
+     asi todos los recuerdos quedan del mismo alto */
+  .frame figcaption{ flex-direction:column; gap:3px; padding:0 3px 10px; min-height:4em; text-align:center; }
+  .frame .num{ margin-top:-13px; position:relative; z-index:2; background:var(--paper); box-shadow:0 1px 4px rgba(0,0,0,.28); }
+  .frame figcaption > span:last-child{ margin:auto 0; text-wrap:balance; }
 
   /* ---------- placa de pizarra y marco de video (mi reaccion / introduccion) ---------- */
   .reaction{ text-align:center; padding:6px 0 10px; }
@@ -1060,7 +1065,7 @@
                poster  → imagen de portada (opcional)
                eyebrow / title / caption → los textos de la sección
    SIGN     → los textos del letrero de pizarra sobre la pared de fotos.
-   PHOTOS   → los recuerdos (ahora 16). Cada uno tiene:
+   PHOTOS   → los recuerdos (ahora 17). Cada uno tiene:
                photos  → (opcional) varias fotos del mismo momento: ["a.jpg","b.jpg"].
                          Al abrir el recuerdo salen numeritos 1 2 3 sobre la foto
                          (o tocas la foto para pasar a la siguiente). src = la portada.
@@ -1106,26 +1111,27 @@ const SONG = {
 const SIGN = {
   line1: "para ti, Cami",
   title: "Nuestros momentos",
-  line3: "dieciséis recuerdos que quería que vieras"
+  line3: "diecisiete recuerdos que quería que vieras"
 };
 
 const PHOTOS = [
-  { src: "media/fotos/foto-01.jpg", caption: "", videos: ["media/fotos/video-01.mp4", "media/fotos/video-01b.mp4"], poster: "" },
-  { src: "media/fotos/foto-02.jpg", caption: "", video: "media/fotos/sorpresa.mp4", poster: "" },
-  { src: "media/fotos/foto-03.jpg", caption: "", video: "media/fotos/video-03.mp4", poster: "" },
-  { src: "media/fotos/foto-04a.jpg", photos: ["media/fotos/foto-04a.jpg", "media/fotos/foto-04b.jpg"], caption: "", video: "media/fotos/video-04.mp4", poster: "" },
-  { src: "media/fotos/foto-05a.jpg", photos: ["media/fotos/foto-05a.jpg", "media/fotos/foto-05b.jpg", "media/fotos/foto-05c.jpg"], caption: "", video: "media/fotos/video-05.mp4", poster: "" },
-  { src: "media/fotos/foto-06.jpg", caption: "", video: "media/fotos/video-06.mp4", poster: "" },
-  { src: "media/fotos/foto-07.jpg", caption: "", video: "media/fotos/video-07.mp4", poster: "" },
-  { src: "media/fotos/foto-08.jpg", caption: "", video: "media/fotos/video-08.mp4", poster: "" },
-  { src: "media/fotos/foto-09.jpg", caption: "", video: "media/fotos/video-09.mp4", poster: "" },
-  { src: "media/fotos/foto-10.jpg", photos: ["media/fotos/foto-10.jpg", "media/fotos/foto-11.jpg"], caption: "", videos: ["media/fotos/video-10a.mp4", "media/fotos/video-10b.mp4", "media/fotos/video-10c.mp4"], poster: "" },
-  { src: "media/fotos/foto-12.jpg", caption: "", video: "media/fotos/video-11.mp4", poster: "" },
-  { src: "media/fotos/foto-13.jpg", caption: "", video: "media/fotos/video-12.mp4", poster: "" },
-  { src: "media/fotos/fatguys.jpg", caption: "", video: "media/fotos/video-13.mp4", poster: "" },
-  { src: "media/fotos/foto-16.jpg", caption: "", videos: ["media/fotos/video-16a.mp4", "media/fotos/video-16b.mp4"], poster: "" },
-  { src: "media/fotos/foto-15.jpg", caption: "", video: "media/fotos/video-15.mp4", poster: "" },
-  { src: "media/fotos/foto-14.jpg", caption: "", video: "media/fotos/video-carta.mp4", poster: "" }
+  { src: "media/fotos/foto-01.jpg", caption: "Primer encuentro", videos: ["media/fotos/video-01.mp4", "media/fotos/video-01b.mp4"], poster: "" },
+  { src: "media/fotos/foto-02.jpg", caption: "Tu cumple", video: "media/fotos/sorpresa.mp4", poster: "" },
+  { src: "media/fotos/foto-03.jpg", caption: "Las carcasas", video: "media/fotos/video-03.mp4", poster: "" },
+  { src: "media/fotos/foto-04a.jpg", photos: ["media/fotos/foto-04a.jpg", "media/fotos/foto-04b.jpg"], caption: "Operación: tu trabajo", video: "media/fotos/video-04.mp4", poster: "" },
+  { src: "media/fotos/foto-05a.jpg", photos: ["media/fotos/foto-05a.jpg", "media/fotos/foto-05b.jpg", "media/fotos/foto-05c.jpg"], caption: "Una flor para mi campeona", video: "media/fotos/video-05.mp4", poster: "" },
+  { src: "media/fotos/foto-06.jpg", caption: "Te vi coronarte desde lejos", video: "media/fotos/video-06.mp4", poster: "" },
+  { src: "media/fotos/foto-07.jpg", caption: "Tu hincha número uno", video: "media/fotos/video-07.mp4", poster: "" },
+  { src: "media/fotos/foto-08.jpg", caption: "Día de la impresora y un perdón", video: "media/fotos/video-08.mp4", poster: "" },
+  { src: "media/fotos/foto-09.jpg", caption: "En busca del regalo", video: "media/fotos/video-09.mp4", poster: "" },
+  { src: "media/fotos/foto-10.jpg", photos: ["media/fotos/foto-10.jpg", "media/fotos/foto-11.jpg"], caption: "Sorpresa número 2 · 11&nbsp;de&nbsp;octubre", videos: ["media/fotos/video-10a.mp4", "media/fotos/video-10b.mp4", "media/fotos/video-10c.mp4"], poster: "" },
+  { src: "media/fotos/foto-12.jpg", caption: "Jugué pensando en ti", video: "media/fotos/video-11.mp4", poster: "" },
+  { src: "media/fotos/foto-13.jpg", caption: "Espalda como nueva", video: "media/fotos/video-12.mp4", poster: "" },
+  { src: "media/fotos/fatguys.jpg", caption: "Delivery hasta tu universidad", video: "media/fotos/video-13.mp4", poster: "" },
+  { src: "media/fotos/foto-16.jpg", caption: "Solo tú y yo", videos: ["media/fotos/video-16a.mp4", "media/fotos/video-16b.mp4"], poster: "" },
+  { src: "media/fotos/foto-15.jpg", caption: "Açaí y te quiero", video: "media/fotos/video-15.mp4", poster: "" },
+  { src: "media/fotos/foto-14.jpg", caption: "Tus palabras, mi mejor regalo", video: "media/fotos/video-carta.mp4", poster: "" },
+  { src: "media/fotos/foto-17.jpg", caption: "Onigiris: qué buena chef eres", video: "media/fotos/video-17.mp4", poster: "" }
 ];
 
 /* ------------------------- render (no tocar) ------------------------- */
@@ -1187,6 +1193,7 @@ function lbFill(i){
   lbNoteIn.style.setProperty("--ratio", ".5625");
   /* un recuerdo puede traer uno o varios videos: video: "a.mp4"  o  videos: ["a.mp4", "b.mp4"] */
   const vids = (p.videos && p.videos.length) ? p.videos : (p.video ? [p.video] : []);
+  lbNoteWrap.style.display = vids.length ? "" : "none";   /* sin video todavia: se muestra solo la foto */
   lbNoteIn.innerHTML = `
     <p class="chalk e">mi comentario</p>
     <div class="vscreen${vids.length ? "" : " empty"}">
@@ -1373,8 +1380,13 @@ function buildRows(){
   const K = bigScreen.matches ? 5 : 2;
   const rows = document.getElementById("rows");
   rows.innerHTML = "";
-  for (let s = 0; s < PHOTOS.length; s += K) {
-    rows.appendChild(makeRope(PHOTOS.slice(s, s + K), K, s));
+  /* se reparten parejo entre las cuerdas (ej. 17 -> 5,4,4,4) para que no quede una casi vacia.
+     En celular van de 2 en 2 y la ultima queda al medio. */
+  const total = PHOTOS.length, n = Math.ceil(total / K);
+  for (let r = 0, s = 0; r < n; r++) {
+    const size = K === 2 ? K : Math.floor(total / n) + (r < total % n ? 1 : 0);
+    rows.appendChild(makeRope(PHOTOS.slice(s, s + size), K, s));
+    s += size;
   }
   frameEls = [...rows.querySelectorAll(".frame")];
 }
