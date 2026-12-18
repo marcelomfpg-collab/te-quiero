@@ -28,7 +28,7 @@
     background:#140c12;
     position:relative;
   }
-  /* fondo: muro de ladrillo disenado (media/fotos/ladrillo.svg, generado con tools/gen_ladrillo.py),
+  /* fondo: muro de ladrillo realista (media/fotos/ladrillo-real.jpg, textura generada con relieve y luz lateral),
      fijo detras de todo, con luz calida desde arriba y vineta para que el texto se lea */
   body::before{
     content:"";
@@ -37,14 +37,17 @@
       radial-gradient(70% 45% at 50% 0%, rgba(255,190,120,.22), transparent 72%),
       radial-gradient(120% 90% at 50% 40%, rgba(14,8,10,0) 35%, rgba(10,5,8,.62) 100%),
       linear-gradient(180deg, rgba(30,12,10,.42) 0%, rgba(26,10,10,.55) 60%, rgba(16,7,8,.74) 100%),
-      url("media/fotos/ladrillo.jpg") center / cover no-repeat;
+      url("media/fotos/ladrillo-real.jpg") center / cover no-repeat;
   }
   /* guirnalda de luces colgando del muro (se dibuja con JS segun el ancho) */
   .fairy{ position:fixed; top:0; left:0; width:100%; height:220px; z-index:-1; pointer-events:none; overflow:hidden; }
   .fairy svg{ width:100%; height:100%; display:block; overflow:visible; }
-  .fairy .wire{ fill:none; stroke:#1a0f0c; stroke-width:1.6; opacity:.85; }
-  .fairy .glow{ fill:url(#fgl); animation:ftw 3.6s ease-in-out infinite; }
-  .fairy .core{ fill:#ffe2a8; }
+  /* "Introduccion" y "Cancion" ya traen su propia cuerda con luces: ahi la del fondo se apaga para que no se crucen */
+  .fairy{ transition:opacity .45s ease; }
+  body[data-view="intro"] .fairy, body[data-view="cancion"] .fairy{ opacity:0; }
+  .fairy .wire{ fill:none; stroke:#120b09; stroke-width:2; opacity:.92; }
+  .fairy .wirehi{ fill:none; stroke:rgba(255,255,255,.14); stroke-width:.8; }
+  .fairy .glow{ fill:url(#fgl); mix-blend-mode:screen; animation:ftw 3.6s ease-in-out infinite; }
   @keyframes ftw{ 0%,100%{ opacity:.95 } 50%{ opacity:.55 } }
   h1,h2{ margin:0; }
   .script{ font-family:"Caveat", cursive; }
@@ -88,8 +91,13 @@
   .tab.back .sh{ display:none; }
 
   .view{ display:none; }
-  .view.active{ display:block; animation:viewIn .5s ease; }
-  @keyframes viewIn{ from{ opacity:0; transform:translateY(10px); } }
+  /* al cambiar de seccion la nueva entra desde el lado hacia el que vas (--dx lo pone el JS) y las luces del
+     fondo se avivan un instante; la primera vez solo sube suavemente */
+  body{ overflow-x:clip; }
+  .view.active{ display:block; animation:viewIn .62s cubic-bezier(.2,.7,.2,1); }
+  @keyframes viewIn{ from{ opacity:0; transform:translate(var(--dx,0px), var(--dy,12px)) scale(.985); } }
+  .fairy.flash svg{ animation:fairyFlash 1s ease-out; }
+  @keyframes fairyFlash{ 0%{ filter:none; } 30%{ filter:brightness(1.6) saturate(1.15); } 100%{ filter:none; } }
 
   /* ---------- seccion de introduccion (antes de la pared) ---------- */
   .intro{
@@ -159,9 +167,8 @@
     padding:46px 14px 30px;
     border-radius:6px;
     background:
-      linear-gradient(0deg, rgba(0,0,0,.36) 0 3px, transparent 3px) 0 0 / 100% 96px,                     /* juntas entre tablas */
-      linear-gradient(0deg, rgba(255,214,160,.08) 0 48px, rgba(0,0,0,.06) 48px 96px) 0 0 / 100% 192px,   /* cada tabla de otro tono */
-      repeating-linear-gradient(0deg, rgba(255,235,200,.035) 0 1px, transparent 1px 6px),                /* veta */
+      radial-gradient(110% 40% at 50% 0%, rgba(255,205,140,.16), transparent 70%),     /* luz de las bombillas */
+      url("media/fotos/madera-real.jpg") center top / 880px auto repeat-y,             /* tablas de madera (generadas) */
       linear-gradient(90deg, #8d5d37, #a5733f 28%, #92623a 55%, #a97745 80%, #8d5d37);
     box-shadow:
       0 34px 70px -24px rgba(0,0,0,.85),
@@ -181,25 +188,40 @@
     overflow:visible;
     pointer-events:none;
   }
+  /* bombilla de vidrio con casquillo estriado; alumbra el tablero con un halo calido */
   .bulb{
     position:absolute;
     z-index:3;
-    width:10px; height:14px;
-    margin-left:-5px;
-    border-radius:50% 50% 55% 55% / 40% 40% 60% 60%;
-    background:radial-gradient(circle at 45% 35%, #fffbe6 0 25%, #ffd978 55%, #f4a93a 100%);
-    box-shadow:0 0 6px 2px rgba(255,214,120,.95), 0 0 20px 7px rgba(255,170,70,.5);
-    animation:glow var(--d, 3s) ease-in-out infinite alternate;
+    width:12px; height:19px;
+    margin-left:-6px;
     pointer-events:none;
   }
-  .bulb::before{                                /* casquillo */
+  .bulb::before{                                /* casquillo de laton con estrias + cable corto */
     content:"";
-    position:absolute; left:50%; top:-4px;
-    width:6px; height:5px; margin-left:-3px;
-    background:#1d2a1b;
-    border-radius:1px;
+    position:absolute; left:50%; top:-6px;
+    width:8px; height:9px; margin-left:-4px;
+    border-radius:2px 2px 1px 1px;
+    background:repeating-linear-gradient(180deg, #4a3b20 0 1.4px, #b39a5a 1.4px 2.8px, #6b5630 2.8px 3.6px);
+    box-shadow:0 1px 2px rgba(0,0,0,.7), inset 1px 0 0 rgba(255,255,255,.22), inset -1px 0 0 rgba(0,0,0,.35);
   }
-  @keyframes glow{ from{ opacity:.74; } to{ opacity:1; } }
+  .bulb::after{                                 /* vidrio: nucleo incandescente, brillo de reflejo y halo */
+    content:"";
+    position:absolute; left:0; right:0; top:2px; bottom:0;
+    border-radius:50% 50% 52% 52% / 36% 36% 64% 64%;
+    background:
+      linear-gradient(118deg, transparent 16%, rgba(255,255,255,.7) 21% 28%, transparent 33%),
+      radial-gradient(ellipse at 50% 62%, #fffdf0 0 16%, #fff0b0 30%, #ffcc5e 62%, #e8851a 100%);
+    box-shadow:0 0 4px 1px rgba(255,226,150,.95), 0 0 14px 5px rgba(255,170,64,.55), 0 0 34px 14px rgba(255,138,40,.2);
+  }
+  i.bulb:nth-of-type(3n+1)::after{ animation:glow var(--d, 3s) ease-in-out infinite alternate; }
+  @keyframes glow{ from{ opacity:.72; } to{ opacity:1; } }
+  .nail{                                        /* clavito del que se sujeta el cable */
+    position:absolute; top:-2px; z-index:4;
+    width:8px; height:8px; margin-left:-4px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e9e4da, #8c877e 55%, #3d3a35);
+    box-shadow:0 1px 2px rgba(0,0,0,.6);
+    pointer-events:none;
+  }
 
   .cells{
     position:relative;
@@ -823,6 +845,9 @@
   .adios-lock.open .lk-closed{ display:none; }
   .adios-lock.open .lk-open{ display:block; }
   .lk-vid{ display:block; width:100%; max-height:60vh; margin-top:14px; border-radius:8px; background:#000; }
+  .lk-bar{ height:16px; margin:16px auto 0; max-width:340px; cursor:pointer; display:flex; align-items:center; background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) center / 100% 4px no-repeat; }
+  .lk-bar i{ display:block; height:4px; width:0; border-radius:4px; background:var(--gold); }
+  .lk-time{ margin:4px 0 0; font-size:.8rem; opacity:.65; font-variant-numeric:tabular-nums; }
   .tg-fx{
     position:fixed; z-index:39; pointer-events:none; line-height:1;
     color:#f2d9a0; text-shadow:0 2px 6px rgba(0,0,0,.6);
@@ -872,6 +897,7 @@
     .tg-pet .eye, .tg-pet.walk .head, .tg-pet.dance svg, .tg-pet.dance .head, .tg-pet.dance .arm, .tg-pet.dance .leg{ animation:none; }
     .frame, .cinema, .bulb, .cue, .intro .cinema, .vinyl, .vinyl .ic, .view.active, .ly-line.now{ animation:none; }
     .lb-notewrap{ transition:none; }
+    .fairy.flash svg{ animation:none; }
   }
 </style>
 </head>
@@ -931,7 +957,7 @@
 
 <!-- barra de pestanas: cada una abre una seccion distinta -->
 <nav class="topnav" aria-label="Secciones">
-  <a class="brand" href="#intro">photograph ♡</a>
+  <a class="brand" href="#intro">recuerdos ♡</a>
   <div class="tabs">
     <a class="tab" href="#intro" data-view="intro">Introducción</a>
     <a class="tab" href="#fotos" data-view="fotos">Momentos</a>
@@ -1012,6 +1038,11 @@
     <div class="lk-open">
       <div class="lk-ic">♡</div>
       <p class="lk-t">Marcelo quiere saludarte una vez más</p>
+      <!-- ✏️ lo que se escucha al desbloquear: tu voz con la cancion de fondo ya mezclada en un solo archivo -->
+      <audio id="lk-audio" preload="none" src="media/fotos/desbloqueo.m4a"></audio>
+      <button class="adios-btn" id="lk-play" type="button">▶ Escuchar</button>
+      <div class="lk-bar" id="lk-bar"><i id="lk-fill"></i></div>
+      <p class="lk-time" id="lk-time"></p>
       <div id="lk-video-box"></div>
     </div>
   </div>
@@ -1349,8 +1380,10 @@ function makeRope(slice, K, startIndex){
   }
   row.innerHTML = `
     <svg class="wire" viewBox="0 0 100 ${SAG + 8}" preserveAspectRatio="none" style="height:${SAG + 8}px" aria-hidden="true">
-      <path d="M0,3 Q50,${3 + 2 * SAG} 100,3" fill="none" stroke="#1d2a1b" stroke-width="2.2" vector-effect="non-scaling-stroke"/>
+      <path d="M0,3 Q50,${3 + 2 * SAG} 100,3" fill="none" stroke="#17201a" stroke-width="2.6" vector-effect="non-scaling-stroke"/>
+      <path d="M0,2 Q50,${2 + 2 * SAG} 100,2" fill="none" stroke="rgba(255,255,255,.16)" stroke-width=".9" vector-effect="non-scaling-stroke"/>
     </svg>
+    <i class="nail" style="left:5px"></i><i class="nail" style="left:calc(100% - 5px)"></i>
     ${bulbs}
   `;
 
@@ -1786,31 +1819,41 @@ if (CORREGIR) {
     const w = Math.max(320, window.innerWidth || 1200);
     const strands = 2;
     const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 " + w + " 220");
+    svg.setAttribute("viewBox", "0 0 " + w + " 230");
     svg.setAttribute("preserveAspectRatio", "xMidYMin slice");
-    svg.innerHTML = '<defs><radialGradient id="fgl"><stop offset="0" stop-color="#ffd48a" stop-opacity=".95"/>' +
-      '<stop offset=".35" stop-color="#ffb35c" stop-opacity=".38"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>';
+    const defs = '<defs>' +
+      '<radialGradient id="fgl"><stop offset="0" stop-color="#ffd48a" stop-opacity=".9"/><stop offset=".3" stop-color="#ffb35c" stop-opacity=".34"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="fpool"><stop offset="0" stop-color="#ffc47a" stop-opacity=".3"/><stop offset=".5" stop-color="#ff9a4a" stop-opacity=".1"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="fglass" cx=".5" cy=".6" r=".62"><stop offset="0" stop-color="#fffdf0"/><stop offset=".3" stop-color="#fff0b4"/><stop offset=".65" stop-color="#ffc95a"/><stop offset="1" stop-color="#e5801a"/></radialGradient>' +
+      '<linearGradient id="fsock" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#3f3119"/><stop offset=".4" stop-color="#bda35f"/><stop offset=".65" stop-color="#6d5a31"/><stop offset="1" stop-color="#2b2212"/></linearGradient>' +
+      '</defs>';
+    let pools = "", wires = "", bulbs = "";
     for(let s = 0; s < strands; s++){
       const y0 = 58 + s * 40 + (s % 2 ? 10 : 0);
       const sag = 26 + s * 7;
-      const x0 = -10, x1 = w + 10;
-      const path = document.createElementNS(NS, "path");
-      path.setAttribute("class", "wire");
-      path.setAttribute("d", "M" + x0 + " " + (y0 - 18) + " Q" + (w / 2) + " " + (y0 + sag * 2) + " " + x1 + " " + (y0 - 18));
-      svg.appendChild(path);
-      const n = Math.round(w / 64);
+      const x0 = 8, x1 = w - 8, ya = y0 - 18;
+      const dd = "M" + x0 + " " + ya + " Q" + (w / 2) + " " + (y0 + sag * 2) + " " + x1 + " " + ya;
+      wires += '<path class="wire" d="' + dd + '"/>' +
+               '<path class="wirehi" d="' + dd + '" transform="translate(0,-.9)"/>' +
+               '<circle cx="' + x0 + '" cy="' + ya + '" r="3.6" fill="#cfc9bd" stroke="#3d3a35" stroke-width="1"/>' +
+               '<circle cx="' + x1 + '" cy="' + ya + '" r="3.6" fill="#cfc9bd" stroke="#3d3a35" stroke-width="1"/>';
+      const n = Math.max(6, Math.round(w / 64));
       for(let i = 1; i < n; i++){
         const t = i / n;
         const x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * (w / 2) + t * t * x1;
-        const y = (1 - t) * (1 - t) * (y0 - 18) + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * (y0 - 18) + 5;
-        const g = document.createElementNS(NS, "circle");
-        g.setAttribute("class", "glow"); g.setAttribute("cx", x); g.setAttribute("cy", y + 4); g.setAttribute("r", 22);
-        g.style.animationDelay = (-((i * 7 + s * 13) % 36) / 10) + "s";
-        const c = document.createElementNS(NS, "ellipse");
-        c.setAttribute("class", "core"); c.setAttribute("cx", x); c.setAttribute("cy", y + 4); c.setAttribute("rx", 3); c.setAttribute("ry", 4.2);
-        svg.appendChild(g); svg.appendChild(c);
+        const yw = (1 - t) * (1 - t) * ya + 2 * (1 - t) * t * (y0 + sag * 2) + t * t * ya;
+        const cy = yw + 14, d = (-((i * 7 + s * 13) % 36) / 10).toFixed(1);
+        pools += '<circle cx="' + x.toFixed(1) + '" cy="' + (cy + 2).toFixed(1) + '" r="92" fill="url(#fpool)" style="mix-blend-mode:screen"/>';
+        bulbs += '<g>' +
+          '<circle class="glow" cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="30" style="animation-delay:' + d + 's"/>' +
+          '<rect x="' + (x - 3).toFixed(1) + '" y="' + (yw - 1).toFixed(1) + '" width="6" height="8" rx="1.2" fill="url(#fsock)"/>' +
+          '<ellipse cx="' + x.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="5.6" ry="8" fill="url(#fglass)"/>' +
+          '<path d="M' + (x - 2.2).toFixed(1) + ' ' + (cy - 3).toFixed(1) + ' q2.2 7 4.4 0" fill="none" stroke="#ff8f2a" stroke-width=".8" opacity=".75"/>' +
+          '<ellipse cx="' + (x - 2.3).toFixed(1) + '" cy="' + (cy - 3.2).toFixed(1) + '" rx="1.1" ry="3" fill="#fff" opacity=".7" transform="rotate(14 ' + (x - 2.3).toFixed(1) + ' ' + (cy - 3.2).toFixed(1) + ')"/>' +
+          '</g>';
       }
     }
+    svg.innerHTML = defs + pools + wires + bulbs;
     box.innerHTML = ""; box.appendChild(svg);
   }
   draw();
@@ -2052,10 +2095,31 @@ if (CORREGIR) {
   const now = () => Date.now() + (simular ? 0 : off);
 
   let opened = false, festejado = false;
+
+  /* el audio del desbloqueo: intenta sonar solo; si el celular no lo deja, arranca al tocar la pantalla del candado o el boton */
+  const au = document.getElementById("lk-audio"), playBtn = document.getElementById("lk-play");
+  const bar = document.getElementById("lk-bar"), fill = document.getElementById("lk-fill"), time = document.getElementById("lk-time");
+  const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+  const sonar = () => { const p = au.play(); if (p && p.catch) p.catch(() => {}); };
+  const pintar = () => {
+    fill.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%";
+    time.textContent = au.duration ? mmss(au.currentTime) + " / " + mmss(au.duration) : "";
+    playBtn.textContent = au.paused ? "▶ Escuchar" : "❚❚ Pausar";
+  };
+  ["timeupdate", "loadedmetadata", "play", "pause", "ended"].forEach(ev => au.addEventListener(ev, pintar));
+  playBtn.addEventListener("click", () => { if (au.paused) sonar(); else au.pause(); });
+  bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(); if (au.duration) au.currentTime = (e.clientX - r.left) / r.width * au.duration; });
+  /* nunca dos cosas sonando a la vez */
+  au.addEventListener("play", () => { if (vid) vid.pause(); });
+  if (vid) vid.addEventListener("play", () => au.pause());
+  box.addEventListener("play", () => au.pause(), true);
+  document.addEventListener("adios-leave", () => au.pause());
+
   /* la animacion sale una vez, apenas ella esta en Hasta luego con la tarjeta ya abierta (justo a la hora, o al entrar despues) */
   function festejar(){
     if (festejado || !opened || document.hidden || !lk.getBoundingClientRect().height) return;
     festejado = true;
+    sonar();
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const f = document.createElement("div");
     f.className = "fiesta";
@@ -2078,7 +2142,7 @@ if (CORREGIR) {
       f.classList.add("fuera"); lk.classList.add("brilla");
       setTimeout(() => f.remove(), 900);
     };
-    f.addEventListener("click", cerrar);
+    f.addEventListener("click", () => { sonar(); cerrar(); });
     setTimeout(cerrar, 2900);
   }
   document.addEventListener("visibilitychange", festejar);
@@ -2088,6 +2152,7 @@ if (CORREGIR) {
     festejar();
     if (!opened && (force || now() >= OPEN_AT)) {
       opened = true; lk.classList.add("open"); window.adiosVisto = true;      /* ya abierto: el video anterior no arranca solo encima */
+      au.preload = "auto"; au.load();
       if (FINAL_VIDEO && !box.firstChild) {
         const v = document.createElement("video");
         v.className = "lk-vid"; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = FINAL_VIDEO;
@@ -2126,6 +2191,11 @@ if (CORREGIR) {
     document.head.appendChild(sc);
   }
   if ("Notification" in window && Notification.permission === "granted") { loadOS(); btn.textContent = "🔔 Aviso activado"; }
+  /* se deja cargado apenas el boton esta a la vista: asi al tocarlo el permiso sale al primer intento
+     (iPhone lo descarta si primero tiene que descargar algo) */
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { ob.disconnect(); loadOS(); } }).observe(btn);
+  }
   btn.addEventListener("click", () => {
     loadOS();
     window.OneSignalDeferred.push(async function (OneSignal) {
@@ -2148,7 +2218,17 @@ function showView(name){
   const prev = curView;
   if (name === prev) return;
   curView = name;
+  document.body.dataset.view = name;
   closeLightbox();
+  /* direccion de la entrada: viene de la derecha si avanzas, de la izquierda si vuelves */
+  const dir = prev ? Math.sign(VIEWS.indexOf(name) - VIEWS.indexOf(prev)) : 0;
+  const nextEl = document.getElementById("v-" + name);
+  nextEl.style.setProperty("--dx", (dir * 64) + "px");
+  nextEl.style.setProperty("--dy", dir ? "0px" : "12px");
+  if (prev) {
+    const fy = document.getElementById("fairy");
+    if (fy) { fy.classList.remove("flash"); void fy.offsetWidth; fy.classList.add("flash"); }
+  }
   VIEWS.forEach(v => document.getElementById("v-" + v).classList.toggle("active", v === name));
   document.querySelectorAll(".tab[data-view]").forEach(t => {
     if (t.dataset.view === name) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
