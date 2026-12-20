@@ -845,9 +845,6 @@
   .adios-lock.open .lk-closed{ display:none; }
   .adios-lock.open .lk-open{ display:block; }
   .lk-vid{ display:block; width:100%; max-height:60vh; margin-top:14px; border-radius:8px; background:#000; }
-  .lk-bar{ height:16px; margin:16px auto 0; max-width:340px; cursor:pointer; display:flex; align-items:center; background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) center / 100% 4px no-repeat; }
-  .lk-bar i{ display:block; height:4px; width:0; border-radius:4px; background:var(--gold); }
-  .lk-time{ margin:4px 0 0; font-size:.8rem; opacity:.65; font-variant-numeric:tabular-nums; }
   .tg-fx{
     position:fixed; z-index:39; pointer-events:none; line-height:1;
     color:#f2d9a0; text-shadow:0 2px 6px rgba(0,0,0,.6);
@@ -1038,11 +1035,6 @@
     <div class="lk-open">
       <div class="lk-ic">♡</div>
       <p class="lk-t">Marcelo quiere saludarte una vez más</p>
-      <!-- ✏️ lo que se escucha al desbloquear: tu voz con la cancion de fondo ya mezclada en un solo archivo -->
-      <audio id="lk-audio" preload="none" src="media/fotos/desbloqueo.m4a?v=2"></audio>
-      <button class="adios-btn" id="lk-play" type="button">▶ Escuchar</button>
-      <div class="lk-bar" id="lk-bar"><i id="lk-fill"></i></div>
-      <p class="lk-time" id="lk-time"></p>
       <div id="lk-video-box"></div>
     </div>
   </div>
@@ -2027,7 +2019,7 @@ if (CORREGIR) {
   const simular = /[?&]simular=1/.test(location.search);       /* para ver el desbloqueo: cuenta unos segundos y abre; no guarda nada */
   const OPEN_AT = simular ? Date.now() + 10000 : new Date("2026-12-29T16:00:00-05:00").getTime();
   /* ✏️ ruta del video que se abre ese dia (cuando lo tengas: ponlo en media/fotos/ y escribe aqui su ruta) */
-  const FINAL_VIDEO = "";
+  const FINAL_VIDEO = "media/fotos/video-final.mp4";
   /* ✏️ para los avisos al celular: el "App ID" de OneSignal (OneSignal → Settings → Keys & IDs). Vacio = el boton de aviso no se muestra */
   const ONESIGNAL_APP_ID = "636804f6-14a7-40c6-937a-40df48da81d9";
 
@@ -2096,24 +2088,13 @@ if (CORREGIR) {
 
   let opened = false, festejado = false;
 
-  /* el audio del desbloqueo: intenta sonar solo; si el celular no lo deja, arranca al tocar la pantalla del candado o el boton */
-  const au = document.getElementById("lk-audio"), playBtn = document.getElementById("lk-play");
-  const bar = document.getElementById("lk-bar"), fill = document.getElementById("lk-fill"), time = document.getElementById("lk-time");
-  const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-  const sonar = () => { const p = au.play(); if (p && p.catch) p.catch(() => {}); };
-  const pintar = () => {
-    fill.style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%";
-    time.textContent = au.duration ? mmss(au.currentTime) + " / " + mmss(au.duration) : "";
-    playBtn.textContent = au.paused ? "▶ Escuchar" : "❚❚ Pausar";
-  };
-  ["timeupdate", "loadedmetadata", "play", "pause", "ended"].forEach(ev => au.addEventListener(ev, pintar));
-  playBtn.addEventListener("click", () => { if (au.paused) sonar(); else au.pause(); });
-  bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(); if (au.duration) au.currentTime = (e.clientX - r.left) / r.width * au.duration; });
-  /* nunca dos cosas sonando a la vez */
-  au.addEventListener("play", () => { if (vid) vid.pause(); });
-  if (vid) vid.addEventListener("play", () => au.pause());
-  box.addEventListener("play", () => au.pause(), true);
-  document.addEventListener("adios-leave", () => au.pause());
+  /* el video del desbloqueo: intenta sonar solo; si el celular no lo deja, arranca al tocar la pantalla del candado o el propio video */
+  let fin = null;
+  const sonar = () => { if (!fin) return; const p = fin.play(); if (p && p.catch) p.catch(() => {}); };
+  /* nunca dos videos sonando a la vez */
+  box.addEventListener("play", () => { if (vid) vid.pause(); }, true);
+  if (vid) vid.addEventListener("play", () => { if (fin) fin.pause(); });
+  document.addEventListener("adios-leave", () => { if (fin) fin.pause(); });
 
   /* la animacion sale una vez, apenas ella esta en Hasta luego con la tarjeta ya abierta (justo a la hora, o al entrar despues) */
   function festejar(){
@@ -2152,10 +2133,9 @@ if (CORREGIR) {
     festejar();
     if (!opened && (force || now() >= OPEN_AT)) {
       opened = true; lk.classList.add("open"); window.adiosVisto = true;      /* ya abierto: el video anterior no arranca solo encima */
-      au.preload = "auto"; au.load();
       if (FINAL_VIDEO && !box.firstChild) {
         const v = document.createElement("video");
-        v.className = "lk-vid"; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.src = FINAL_VIDEO;
+        v.className = "lk-vid"; v.controls = true; v.playsInline = true; v.preload = "metadata"; v.poster = "media/fotos/video-final.jpg"; v.src = FINAL_VIDEO; fin = v;
         box.appendChild(v);
       }
       festejar();
